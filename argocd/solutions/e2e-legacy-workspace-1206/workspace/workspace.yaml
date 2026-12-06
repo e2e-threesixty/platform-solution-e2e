@@ -43,7 +43,7 @@ spec:
           effect: NoSchedule
       containers:
         - name: dev-workspace
-          image: ghcr.io/gitarzysta92/threesixty-platform-dev-workspace@sha256:e20cb0d8364d8a2dd5f5b2ea812a005ca8e0c8b693281292c5abe47566f004bb
+          image: ghcr.io/gitarzysta92/threesixty-platform-dev-workspace@sha256:fd05007bfaa6794030898b78f455f4778c43d8ff227162ced1a8b02b2e3ce429
           env:
             - name: GIT_REPOSITORY_URL
               value: https://github.com/e2e-threesixty/platform-solution-e2e.git
