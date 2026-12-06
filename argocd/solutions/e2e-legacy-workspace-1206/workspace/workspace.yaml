@@ -21,7 +21,7 @@ kind: Deployment
 metadata:
   name: live-workspace
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
