@@ -4,4 +4,4 @@ GitOps-owned disposable workspace for dev onboarding validation. Uses the existi
 
 To stop, set Deployment replicas to 0 and commit to the fixture branch. To remove, withdraw the platform integration claim through the platform root and wait for finalization before deleting the fixture branch.
 
-Image source: legacy platform commit `5e197b311780b8340e0bb8320a21c1d0d4b6bade` (public-key-only SSH fix), pinned by immutable digest. The checkout survives image/pod replacement; refresh it explicitly with `git pull --ff-only`.
+Image source: legacy platform commit `a812578ce7d3ad4bbcfbe3c2142b54c0b9f12d35` (public-key SSH and persistent checkout fixes), pinned by immutable digest. The checkout survives image/pod replacement; refresh it explicitly with `git pull --ff-only`.
