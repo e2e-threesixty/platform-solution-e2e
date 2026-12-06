@@ -1,0 +1,102 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: live-workspace
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: live-workspace
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: live-workspace
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: live-workspace
+  template:
+    metadata:
+      labels:
+        app: live-workspace
+    spec:
+      serviceAccountName: live-workspace
+      automountServiceAccountToken: false
+      nodeSelector:
+        platform.threesixty.dev/node-pool: stateful
+      tolerations:
+        - key: platform.threesixty.dev/node-pool
+          operator: Equal
+          value: stateful
+          effect: NoSchedule
+      containers:
+        - name: dev-workspace
+          image: ghcr.io/gitarzysta92/threesixty-platform-dev-workspace@sha256:e20cb0d8364d8a2dd5f5b2ea812a005ca8e0c8b693281292c5abe47566f004bb
+          env:
+            - name: GIT_REPOSITORY_URL
+              value: https://github.com/e2e-threesixty/platform-solution-e2e.git
+            - name: GIT_BRANCH
+              value: e2e/legacy-workspace-20261206
+            - name: SSH_PUBLIC_KEY
+              value: ssh-ed25519
+                AAAAC3NzaC1lZDI1NTE5AAAAIMK/t96zQ27n4jGM9HVyMs223x1Rg4k+VNDp/l2/UyXJ
+                legacy-onboarding-e2e
+            - name: SSH_PASSWORD_AUTH_ENABLED
+              value: "false"
+            - name: INSTALL_COMMAND
+              value: test -d .git && test -f tools/workspace-smoke.cjs
+            - name: DEV_COMMAND
+              value: node tools/workspace-smoke.cjs
+          ports:
+            - name: ssh
+              containerPort: 22
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 1Gi
+      volumes:
+        - name: workspace
+          persistentVolumeClaim:
+            claimName: live-workspace
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: live-workspace
+spec:
+  selector:
+    app: live-workspace
+  ports:
+    - name: ssh
+      port: 22
+      targetPort: ssh
+    - name: http
+      port: 8080
+      targetPort: http

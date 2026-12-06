@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: e2e-legacy-workspace-1206-workspace
+  labels:
+    platform.gitops.repository-binding: default
+    platform.gitops.project-binding: solution
+    platform.gitops.destination-binding: solution
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: e2e-legacy-workspace-1206-solution
+  source:
+    repoURL: https://github.com/e2e-threesixty/platform-solution-e2e.git
+    targetRevision: e2e/legacy-workspace-20261206
+    path: argocd/solutions/e2e-legacy-workspace-1206/workspace
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: e2e-legacy-workspace-1206-solution
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
