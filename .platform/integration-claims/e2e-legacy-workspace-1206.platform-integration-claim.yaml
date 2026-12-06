@@ -1,0 +1,22 @@
+apiVersion: platform.threesixty.dev/v1alpha1
+kind: PlatformIntegrationClaim
+metadata:
+  name: e2e-legacy-workspace-1206
+  namespace: platform-integration-claims
+  labels:
+    platform.threesixty.dev/integration-claim: "true"
+    platform.threesixty.dev/solution: e2e-legacy-workspace-1206
+    platform.threesixty.dev/solution-namespace: e2e-legacy-workspace-1206-solution
+    platform.threesixty.dev/schema-version: v1
+  finalizers:
+    - platform.threesixty.dev/platform-integration-claim-finalizer
+spec:
+  solution: e2e-legacy-workspace-1206
+  displayName: "Legacy workspace E2E"
+  source:
+    repoURL: https://github.com/e2e-threesixty/platform-solution-e2e.git
+    targetRevision: e2e/legacy-workspace-20261206
+    path: argocd/solutions/e2e-legacy-workspace-1206
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: e2e-legacy-workspace-1206-solution
